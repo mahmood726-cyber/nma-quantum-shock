@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NMA Quantum Shock Auditor</title>
+    <style>
+        body { background: #020617; color: #f8fafc; font-family: system-ui, sans-serif; margin: 0; display: flex; height: 100vh; }
+        .sidebar { width: 300px; background: #0f172a; border-right: 1px solid #1e293b; padding: 2rem; }
+        .main { flex: 1; padding: 2rem; overflow-y: auto; }
+        h1 { color: #facc15; margin: 0; font-size: 1.5rem; }
+        .card { background: #1e293b; border: 1px solid #334155; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem; position: relative; }
+        .retracted { border-color: #ef4444; background: #2d1616; }
+        .shocked { border-color: #f97316; }
+        .stable { border-color: #10b981; }
+        .badge { font-size: 0.7rem; font-weight: bold; padding: 2px 6px; border-radius: 4px; position: absolute; top: 1rem; right: 1rem; }
+        .badge-red { background: #ef4444; color: #fff; }
+        .badge-orange { background: #f97316; color: #fff; }
+        .badge-green { background: #10b981; color: #fff; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+        .chart-bar { height: 8px; background: #020617; border-radius: 4px; overflow: hidden; margin-top: 0.5rem; }
+        .chart-fill { height: 100%; transition: width 0.5s; }
+        .fill-gold { background: #facc15; }
+        .fill-blue { background: #3b82f6; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h1>NMA Auditor</h1>
+        <p style="color: #94a3b8; font-size: 0.8rem;">Stress-testing treatment rankings against node failure.</p>
+        <button onclick="location.reload()" style="background: #facc15; border: none; padding: 0.5rem 1rem; font-weight: bold; cursor: pointer; border-radius: 4px; width: 100%;">Re-run Shock Test</button>
+        <div id="auditInfo" style="margin-top: 2rem; font-size: 0.7rem; color: #475569;"></div>
+    </div>
+    <div class="main">
+        <div id="resultsGrid" class="grid"></div>
+    </div>
+    <script src="data/shock_results.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const data = window.__SHOCK_DATA__;
+            if (!data) return;
+
+            document.getElementById('auditInfo').innerHTML = `
+                <p>Target: ${data.audit.target}</p>
+                <p>Method: ${data.audit.methodology}</p>
+                <p>Stamp: ${data.audit.timestamp}</p>
+            `;
+
+            const grid = document.getElementById('resultsGrid');
+            grid.innerHTML = data.results.map(r => `
+                <div class="card ${r.status.toLowerCase()}">
+                    <span class="badge ${r.status === 'RETRACTED' ? 'badge-red' : (r.status === 'SHOCKED' ? 'badge-orange' : 'badge-green')}">${r.status}</span>
+                    <h3 style="margin: 0 0 1rem 0;">${r.treatment}</h3>
+                    
+                    <p style="font-size: 0.7rem; color: #94a3b8; margin: 0.5rem 0 0.2rem 0;">Reliability: ${(r.reliability * 100).toFixed(0)}%</p>
+                    <div class="chart-bar"><div class="chart-fill" style="width: ${r.reliability * 100}%; background: ${r.reliability < 0.5 ? '#ef4444' : '#10b981'}"></div></div>
+
+                    <p style="font-size: 0.7rem; color: #94a3b8; margin: 1rem 0 0.2rem 0;">SUCRA Base: ${(r.sucra_base * 100).toFixed(1)}%</p>
+                    <div class="chart-bar"><div class="chart-fill fill-gold" style="width: ${r.sucra_base * 100}%"></div></div>
+
+                    <p style="font-size: 0.7rem; color: #94a3b8; margin: 0.5rem 0 0.2rem 0;">SUCRA Shocked: ${(r.sucra_shocked * 100).toFixed(1)}%</p>
+                    <div class="chart-bar"><div class="chart-fill fill-blue" style="width: ${r.sucra_shocked * 100}%"></div></div>
+
+                    <p style="font-size: 0.6rem; color: #475569; margin-top: 1rem;">Topological Fracture: ${r.fracture_score.toFixed(2)}</p>
+                </div>
+            `).join('');
+        });
+    </script>
+</body>
+</html>
