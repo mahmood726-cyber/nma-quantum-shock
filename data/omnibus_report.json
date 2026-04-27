@@ -1,0 +1,13 @@
+{
+  "n_domains": 2000,
+  "fiedler_value": -2.4933444238138044e-15,
+  "lynchpin_index": 44,
+  "total_latency_sec": 4.654684543609619,
+  "benchmarks": {
+    "generation": 0.027727842330932617,
+    "structural_audit": 0.9371776580810547,
+    "lynchpin_scan": 3.3356549739837646,
+    "group_shock": 0.14462065696716309,
+    "ranking_likelihood": 0.2095034122467041
+  }
+}

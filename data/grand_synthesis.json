@@ -1,0 +1,29 @@
+{
+  "n_domains": 200,
+  "max_decay": 1.0,
+  "anomalous_voids": 9,
+  "avg_quantum_entropy": 0.8280149421366838,
+  "avg_post_shock_reliability": 0.995,
+  "sucra_variance_ratio": 0.0489389886191296,
+  "lynchpin": "Trial-2020-0",
+  "multi_persona_audit": [
+    {
+      "persona": "Avicenna",
+      "metric_necessity": 0.005,
+      "metric_constancy": 0.995,
+      "verdict": "The network possesses a stable essence; the truth of the consensus is well-founded."
+    },
+    {
+      "persona": "Al-Razi",
+      "metric_void_density": 0.045,
+      "metric_integrity": 0.5,
+      "verdict": "The clinical observations are robust across the manifold."
+    },
+    {
+      "persona": "Al-Haytham",
+      "metric_coherence": 0.1719850578633162,
+      "metric_collapse_ratio": 0.9510610113808704,
+      "verdict": "The evidence is blurred; our optical instruments cannot resolve a clear treatment winner."
+    }
+  ]
+}

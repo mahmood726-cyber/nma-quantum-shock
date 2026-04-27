@@ -11,6 +11,13 @@
         <h1>NMA Auditor</h1>
         <p style="color: #94a3b8; font-size: 0.8rem;">Stress-testing treatment rankings against node failure.</p>
         <button onclick="location.reload()" style="background: #facc15; border: none; padding: 0.5rem 1rem; font-weight: bold; cursor: pointer; border-radius: 4px; width: 100%;">Re-run Shock Test</button>
+        
+        <div style="margin-top: 2rem;">
+            <h2 style="font-size: 0.8rem; color: #facc15; text-transform: uppercase;">7D Manifold (PCA)</h2>
+            <canvas id="manifoldCanvas" width="260" height="260" style="background: #020617; border: 1px solid #1e293b; border-radius: 4px;"></canvas>
+            <p style="font-size: 0.6rem; color: #475569; margin-top: 0.5rem;">Spatial proximity represents clinical adjacency.</p>
+        </div>
+
         <div id="auditInfo" style="margin-top: 2rem; font-size: 0.7rem; color: #475569;"></div>
     </div>
     <div class="main">
