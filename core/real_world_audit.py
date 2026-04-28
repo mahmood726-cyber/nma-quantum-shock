@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from core.real_data_bridge import build_real_world_audit_payload
+from core.aact_manifold_builder import build_aact_cardio_manifold
 from core.nma_math import estimate_nma_likelihood, calculate_sucra, calculate_ranking_entropy, project_7d_to_2d
 from core.shock_engine import propagate_group_shock, calculate_topological_fracture
 
@@ -17,10 +17,10 @@ def run_real_world_audit():
     print("--- STARTING REAL-WORLD QUANTUM SHOCK AUDIT ---")
     
     # 1. Load Real Data
-    df = build_real_world_audit_payload()
+    df = build_aact_cardio_manifold(n_limit=1000)
     n = len(df)
     
-    coords = df[[f"c{i}" for i in range(1, 8)]].values # Use c1-c7 from the real CSV
+    coords = df[[f"c{i}" for i in range(1, 8)]].values
     treatments = df["domain_name"].tolist()
     
     # Base Reliability (from CSV or 1.0)
@@ -34,10 +34,12 @@ def run_real_world_audit():
     adj = (dist_sq < 0.5).astype(int) # Adjacency threshold
     
     # 3. Identify Real Shock Sources (Retracted trials)
-    retracted_indices = df.index[df['is_retracted_real']].tolist()
+    retracted_indices = df.index[df['is_retracted']].tolist()
     if not retracted_indices:
-        print("WARNING: No real-world retractions found in this domain set. Using Domain 0 as fallback.")
-        retracted_indices = [0]
+        raise ValueError(
+            "No real-world retractions found in the audit payload; "
+            "refusing to simulate a synthetic fallback shock source."
+        )
     
     # 4. Base Rankings
     prob_base = estimate_nma_likelihood(coords, base_rel)
@@ -63,10 +65,10 @@ def run_real_world_audit():
         "audit": {
             "methodology": "NMA Real-World Resilience Audit (AACT-2026)",
             "timestamp": datetime.datetime.now().isoformat(),
-            "target": "AACT Cardiology Manifold (186 Domains)",
+            "target": "AACT Cardiology Manifold",
             "n_retractions_found": len(retracted_indices),
             "gsp_integrity_report": [
-                {"feature": "Clinical Data", "implementation": "Real (TDA-Meta)", "source": "raw_domains.csv"},
+                {"feature": "Clinical Data", "implementation": "Real (AACT)", "source": "studies.txt / conditions.txt"},
                 {"feature": "Retraction Status", "implementation": "Real (AACT)", "source": "retractions.txt"}
             ]
         },
@@ -85,7 +87,7 @@ def run_real_world_audit():
             "entropy_base": float(entropy_base[i]),
             "entropy_shocked": float(entropy_shocked[i]),
             "fracture_score": float(fractures[i]),
-            "is_retracted": bool(df.iloc[i]['is_retracted_real'])
+            "is_retracted": bool(df.iloc[i]['is_retracted'])
         })
         
     data_path = ROOT / "data" / "real_shock_results.json"
