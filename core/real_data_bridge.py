@@ -8,6 +8,37 @@ ROOT = Path(__file__).resolve().parent.parent
 WORKSPACE_ROOT = ROOT.parent
 
 
+def _dedupe_paths(paths):
+    seen = set()
+    unique = []
+    for path in paths:
+        key = str(path)
+        if key not in seen:
+            seen.add(key)
+            unique.append(path)
+    return unique
+
+
+def _home_workspace_roots():
+    candidates = [WORKSPACE_ROOT, Path.home()]
+    home = Path.home()
+    if home.anchor:
+        try:
+            relative_home = home.relative_to(home.anchor)
+        except ValueError:
+            relative_home = None
+        if relative_home is not None:
+            for drive in ("C:/", "D:/"):
+                candidates.append(Path(drive) / relative_home)
+            for mount in ("/mnt/c", "/mnt/d"):
+                candidates.append(Path(mount) / relative_home)
+    return _dedupe_paths(candidates)
+
+
+def _workspace_file_candidates(*parts):
+    return [root.joinpath(*parts) for root in _home_workspace_roots()]
+
+
 def _resolve_existing_path(candidates, label):
     for candidate in candidates:
         if candidate and candidate.exists():
@@ -21,13 +52,7 @@ def resolve_aact_dir():
     candidates = []
     if override:
         candidates.append(Path(override))
-    candidates.extend([
-        WORKSPACE_ROOT / "AACT" / "2026-04-12",
-        Path("/mnt/c/Users/user/AACT/2026-04-12"),
-        Path("/mnt/d/Users/user/AACT/2026-04-12"),
-        Path(r"C:\Users\user\AACT\2026-04-12"),
-        Path(r"D:\Users\user\AACT\2026-04-12"),
-    ])
+    candidates.extend(root / "AACT" / "2026-04-12" for root in _home_workspace_roots())
     return _resolve_existing_path(candidates, "AACT directory")
 
 
@@ -36,13 +61,7 @@ def resolve_tda_meta_csv():
     candidates = []
     if override:
         candidates.append(Path(override))
-    candidates.extend([
-        WORKSPACE_ROOT / "tda-meta" / "data" / "raw_domains.csv",
-        Path("/mnt/c/Users/user/tda-meta/data/raw_domains.csv"),
-        Path("/mnt/d/Users/user/tda-meta/data/raw_domains.csv"),
-        Path(r"C:\Users\user\tda-meta\data\raw_domains.csv"),
-        Path(r"D:\Users\user\tda-meta\data\raw_domains.csv"),
-    ])
+    candidates.extend(_workspace_file_candidates("tda-meta", "data", "raw_domains.csv"))
     return _resolve_existing_path(candidates, "TDA-Meta raw_domains.csv")
 
 def load_real_retractions():

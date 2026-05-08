@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from core.aact_manifold_builder import build_aact_cardio_manifold
+from core.aact_manifold_builder import aact_snapshot_timestamp, build_aact_cardio_manifold
 from core.nma_math import estimate_nma_likelihood, calculate_sucra, calculate_ranking_entropy, project_7d_to_2d
 from core.shock_engine import propagate_group_shock, calculate_topological_fracture
 
@@ -64,7 +64,7 @@ def run_real_world_audit():
     output = {
         "audit": {
             "methodology": "NMA Real-World Resilience Audit (AACT-2026)",
-            "timestamp": datetime.datetime.now().isoformat(),
+            "timestamp": aact_snapshot_timestamp(),
             "target": "AACT Cardiology Manifold",
             "n_retractions_found": len(retracted_indices),
             "gsp_integrity_report": [

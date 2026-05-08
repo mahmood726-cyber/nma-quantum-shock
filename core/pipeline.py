@@ -27,21 +27,50 @@ REQUIRED_COORD_KEYS = tuple(f"c{i}" for i in range(1, 8))
 REQUIRED_COLUMNS = ("domain_name", *REQUIRED_COORD_KEYS, "locator", "source_hash")
 
 
+def _dedupe_paths(paths):
+    seen = set()
+    unique = []
+    for path in paths:
+        key = str(path)
+        if key not in seen:
+            seen.add(key)
+            unique.append(path)
+    return unique
+
+
+def _home_workspace_roots():
+    candidates = [REPO_ROOT.parent, Path.home()]
+    home = Path.home()
+    if home.anchor:
+        try:
+            relative_home = home.relative_to(home.anchor)
+        except ValueError:
+            relative_home = None
+        if relative_home is not None:
+            for drive in ("C:/", "D:/"):
+                candidates.append(Path(drive) / relative_home)
+            for mount in ("/mnt/c", "/mnt/d"):
+                candidates.append(Path(mount) / relative_home)
+    return _dedupe_paths(candidates)
+
+
+def _workspace_file_candidates(*parts):
+    return [root.joinpath(*parts) for root in _home_workspace_roots()]
+
+
+def _source_snapshot_timestamp(paths):
+    latest_mtime = max(path.stat().st_mtime for path in paths)
+    timestamp = datetime.datetime.fromtimestamp(latest_mtime, datetime.timezone.utc)
+    return timestamp.replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
 def resolve_raw_domains_csv():
     override = os.environ.get("TDA_RAW_DOMAINS")
     candidates = []
     if override:
         candidates.append(Path(override))
-    candidates.extend(
-        [
-            RAW_DATA_CSV,
-            REPO_ROOT / "data" / "raw_domains.csv",
-            Path("/mnt/c/Users/user/tda-meta/data/raw_domains.csv"),
-            Path("/mnt/d/Users/user/tda-meta/data/raw_domains.csv"),
-            Path(r"C:\Users\user\tda-meta\data\raw_domains.csv"),
-            Path(r"D:\Users\user\tda-meta\data\raw_domains.csv"),
-        ]
-    )
+    candidates.extend([RAW_DATA_CSV, REPO_ROOT / "data" / "raw_domains.csv"])
+    candidates.extend(_workspace_file_candidates("tda-meta", "data", "raw_domains.csv"))
     for candidate in candidates:
         if candidate.exists():
             return candidate
@@ -49,8 +78,8 @@ def resolve_raw_domains_csv():
     raise FileNotFoundError(f"Missing required 7D manifold CSV. Checked:\n - {checked}")
 
 
-def load_raw_domains():
-    raw_data_csv = resolve_raw_domains_csv()
+def load_raw_domains(raw_data_csv=None):
+    raw_data_csv = Path(raw_data_csv) if raw_data_csv is not None else resolve_raw_domains_csv()
     domains = []
     print(f"--- GSP Proof-of-Ingredient: Reading {raw_data_csv.name} ---")
     with raw_data_csv.open(newline="", encoding="utf-8") as handle:
@@ -84,7 +113,8 @@ def load_raw_domains():
 
 def run_audit():
     # 1. Ingest 7D Data (Proof-of-Ingredient)
-    domains = load_raw_domains()
+    raw_data_csv = resolve_raw_domains_csv()
+    domains = load_raw_domains(raw_data_csv)
 
     n = len(domains)
     treatments = [domain["name"] for domain in domains]
@@ -125,7 +155,7 @@ def run_audit():
     output = {
         "audit": {
             "methodology": "NMA Quantum Shock Auditor (v2026) - [7D-Clinical-Aware]",
-            "timestamp": datetime.datetime.now().isoformat(),
+            "timestamp": _source_snapshot_timestamp([raw_data_csv]),
             "target": "7D Clinical Manifold (AACT-2026)",
             "n_domains": n,
             "gsp_integrity_report": gsp_integrity_report,
