@@ -1,4 +1,4 @@
-﻿import numpy as np
+import numpy as np
 from scipy.spatial.distance import pdist, squareform
 
 def calculate_sucra(prob_matrix):
